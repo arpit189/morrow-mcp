@@ -202,8 +202,9 @@ def test_current_employer_is_never_applied_to(settings):
     profile = profile_module.load_profile(settings)
     protected = guardrails.protected_companies(profile)
     assert len(protected) >= 2  # the employer and its other name
-    for name in protected:
-        assert guardrails.own_company(profile, company=name) == name
+    for name in protected:  # own_company returns the matched label, e.g. the short name for "A (B)"
+        assert guardrails.own_company(profile, company=name), name
+    assert not guardrails.own_company(profile, company="Example Unrelated Company Ltd")
 
 
 def test_answer_book_has_no_blank_or_per_job_answers(book):
